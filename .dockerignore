@@ -13,12 +13,11 @@ htmlcov/
 
 # Environment variables and secrets
 .env
+.env.*
+!.env.example
 
-# Frontend
+# Frontend (not needed for backend build)
 frontend/
-node_modules/
-dist/
-.vite/
 
 # Development tools
 .idea/

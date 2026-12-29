@@ -1,5 +1,7 @@
+
 services:
   backend:
+    image: byungic/drawry-backend:latest
     build:
       context: .
       dockerfile: Dockerfile
@@ -13,6 +15,7 @@ services:
     restart: unless-stopped
 
   frontend:
+    image: byungic/drawry-frontend:latest
     build:
       context: ./frontend
       dockerfile: Dockerfile
@@ -26,4 +29,3 @@ services:
     depends_on:
       - backend
     restart: unless-stopped
-
