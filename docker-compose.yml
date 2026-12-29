@@ -1,0 +1,31 @@
+# 드루어리 로컬 배포용 Docker Compose
+# 실행: 루트(D:\S2RYU\Drewary)에서 docker compose up --build
+# 접속: 화면 http://localhost:3000 / API http://localhost:8000/api/v1/health
+
+services:
+  backend:
+    build:
+      context: .                      # requirements.txt가 루트에 있어서 루트 기준으로 빌드
+      dockerfile: Dockerfile          # Render 배포에 쓰는 루트 Dockerfile (psycopg2 빌드 도구 포함)
+    container_name: drewary-backend
+    env_file:
+      - .env                          # 비밀값은 .env에서만 읽음 (이미지 안에는 안 들어감)
+    environment:
+      # 컨테이너 화면 주소(3000)에서 오는 요청 허용
+      CORS_ORIGINS: http://localhost:3000,http://localhost:5173
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # 브라우저가 부르는 API 주소 (내 PC 기준이라 localhost)
+        VITE_API_BASE_URL: http://localhost:8000
+    container_name: drewary-frontend
+    ports:
+      - "3000:80"                     # 내 PC 3000번 → 컨테이너 nginx 80번
+    depends_on:
+      - backend
+    restart: unless-stopped

@@ -1,0 +1,5 @@
+# 내 PC(Windows)의 node_modules가 컨테이너로 복사되면 빌드가 깨질 수 있어서 제외
+node_modules/
+dist/
+android/
+.vite/
