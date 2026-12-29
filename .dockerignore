@@ -13,8 +13,6 @@ htmlcov/
 
 # Environment variables and secrets
 .env
-.env.*
-!.env.example
 
 # Frontend
 frontend/
