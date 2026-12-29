@@ -1,0 +1,21 @@
+services:
+  backend:
+    image: byungic/drawry-backend:latest
+    container_name: drawry-backend-deploy
+    env_file:
+      - .env
+    environment:
+      PORT: "8000"
+    expose:
+      - "8000"
+    restart: unless-stopped
+
+  frontend:
+    image: byungic/drawry-frontend:latest
+    container_name: drawry-frontend-deploy
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
