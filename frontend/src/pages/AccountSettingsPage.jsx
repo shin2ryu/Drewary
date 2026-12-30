@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { signOut, supabase } from '../api/supabaseClient.js';
 import { deleteMe, updateMe } from '../api/userApi.js';
 import {
@@ -36,9 +36,17 @@ const readOnlyClass =
 export default function AccountSettingsPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
+  const diaryReturn = location.state?.diaryReturn;
+  const canReturnToDiary = typeof diaryReturn?.path === 'string' && /^\/diary\/new(?:\?|$)/.test(diaryReturn.path);
   const showAlert = useAlert();
   const confirm = useConfirm();
   const profile = useSelector((state) => state.auth.profile);
+  useEffect(() => {
+    if (profile && location.hash === '#cloudflare-credentials-title') {
+      document.getElementById('cloudflare-credentials-title')?.scrollIntoView?.({ block: 'start' });
+    }
+  }, [profile, location.hash]);
   const email = useSelector(selectEmail);
   const joinedAt = useJoinedAt();
 
@@ -121,8 +129,9 @@ export default function AccountSettingsPage() {
         {/* 머리: 뒤로(마이페이지) + 제목 */}
         <div className="mb-6 flex items-center gap-2 sm:gap-3 lg:mb-8">
           <Link
-            to="/mypage"
-            aria-label="마이페이지로 돌아가기"
+            to={canReturnToDiary ? diaryReturn.path : '/mypage'}
+            state={canReturnToDiary ? diaryReturn.state : undefined}
+            aria-label={canReturnToDiary ? '일기 작성으로 돌아가기' : '마이페이지로 돌아가기'}
             className="-ml-2 flex h-10 w-10 items-center justify-center rounded-full text-ink transition hover:bg-slide focus-visible:outline-2 focus-visible:outline-brown"
           >
             <ChevronLeftIcon className="h-5 w-5" strokeWidth={2.2} />
@@ -183,7 +192,7 @@ export default function AccountSettingsPage() {
             <button
               type="submit"
               disabled={!canSave}
-              className="h-14 rounded-full bg-brown px-8 text-[17px] font-bold text-white shadow-[0_4px_12px_rgba(59,42,32,0.2)] transition hover:bg-brown-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-[52px] rounded-full bg-brown px-7 text-[17px] font-semibold text-white shadow-[0_4px_12px_rgba(59,42,32,0.2)] transition hover:bg-brown-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brown disabled:cursor-not-allowed disabled:opacity-50"
             >
               {saving ? '저장하는 중…' : '변경 사항 저장'}
             </button>
@@ -191,6 +200,16 @@ export default function AccountSettingsPage() {
         </form>
 
         <CloudflareCredentialsCard />
+
+        {canReturnToDiary && (
+          <Link
+            to={diaryReturn.path}
+            state={diaryReturn.state}
+            className="mt-5 inline-flex h-11 items-center rounded-full bg-brown px-5 font-semibold text-white hover:bg-brown-hover"
+          >
+            일기 작성으로 돌아가기
+          </Link>
+        )}
 
         <div className="mt-6 flex justify-end">
           <button
